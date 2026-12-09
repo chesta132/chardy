@@ -10,7 +10,7 @@
   },
   "type": "module",
   "dependencies": {
-    "@google/genai": "^2.31.0",
+    "@google/genai": "^3.7.0",
     "@gsap/react": "^2.1.2",
     "@lottiefiles/dotlottie-react": "^0.20.0",
     "@neondatabase/serverless": "^1.2.0",
