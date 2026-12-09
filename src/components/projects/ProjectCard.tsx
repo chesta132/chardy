@@ -7,6 +7,7 @@ import { useRef } from "react";
 import { FeaturedProject } from "@/types/payload";
 import { usePreference } from "@/contexts/Preference";
 import { useTiltEffect } from "@/hooks/useTiltEffect";
+import { useCornerColor } from "@/hooks/useCornerColor";
 
 const MAX_TAGS = 3;
 
@@ -36,6 +37,7 @@ const ProjectCardBase = ({ span, project, animated }: ProjectCardBaseProps) => {
   // thumbnail already validated by ProjectCard, but narrow again to shut ts
   if (typeof project.thumbnail === "number" || !project.thumbnail.cloudinary) return null;
 
+  const bg = useCornerColor(project.thumbnail.cloudinary.secure_url!);
   const tags = project.tags.slice(0, MAX_TAGS);
 
   return (
@@ -52,6 +54,7 @@ const ProjectCardBase = ({ span, project, animated }: ProjectCardBaseProps) => {
         span === "wide" && "md:col-span-2",
         span === "full" && "md:col-span-3 md:min-h-80",
       )}
+      style={bg ? { backgroundColor: bg } : undefined}
     >
       {/* Image container */}
       <div ref={imageRef} className={cn("absolute inset-0 z-0", animated && "will-change-transform")} aria-hidden="true">
