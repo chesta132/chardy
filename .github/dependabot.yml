@@ -1,0 +1,6 @@
+updates:
+  - package-ecosystem: "pnpm"
+    directory: "/"
+    target-branch: "dev"
+    schedule:
+      interval: "weekly"
