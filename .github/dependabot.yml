@@ -1,6 +1,12 @@
+version: 2
 updates:
   - package-ecosystem: "pnpm"
     directory: "/"
     target-branch: "dev"
     schedule:
       interval: "weekly"
+    groups:
+      all-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
