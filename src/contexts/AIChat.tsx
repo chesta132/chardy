@@ -103,9 +103,10 @@ export const AIChatProvider = ({ children, aiConfig }: { children: React.ReactNo
       }
 
       setStatus("idle");
-    } catch {
+    } catch (e) {
       setMessages((prev) => prev.filter((m) => m.id !== modelMsgId));
       setStatus("error");
+      throw e;
     }
   }, []);
 
