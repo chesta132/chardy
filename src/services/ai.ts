@@ -10,6 +10,7 @@ import { Locale } from "@/i18n/types";
 import { getMessages as getLocaleMessages } from "@/i18n/request";
 import { createTranslator } from "next-intl";
 import { ServerError } from "@/libs/error/server";
+import * as Sentry from "@sentry/nextjs";
 
 const messagesKey = (id: string) => `ai:conversation:${id}:messages`;
 const geminiKey = (id: string) => `ai:conversation:${id}:gemini`;
@@ -65,6 +66,7 @@ export abstract class AIService {
 
     const contents: Content[] = [...gemini, { role: "user", parts: [{ text: message }] }];
     const { generator, finalContents } = await runAgentLoop(contents, aiConfig.systemPrompt, aiConfig.model).catch((err) => {
+      Sentry.captureException(err, { extra: { conversationId, message, lang } });
       if (err?.status === 429) throw new ServerError("TOO_MUCH_REQ", { desc: t("AIChat.TOO_MUCH_REQ.desc") }).withLocale(lang);
       else throw new ServerError("SERVER_ERROR", { message: t("Common.UNKNOWN.message"), debug: err }).withLocale(lang);
     });
