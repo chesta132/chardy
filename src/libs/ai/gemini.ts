@@ -18,7 +18,8 @@ const MAX_AGENT_LOOP = 3;
 export async function runAgentLoop(contents: Content[], systemInstruction: string, model: string): Promise<AgentLoopResult> {
   let currentContents = [...contents];
 
-  // max iter is MAX_AGENT_LOOP - 1
+  // max iter is MAX_AGENT_LOOP - 1 to avoid empty generator on last iteration
+  // if max iter reached, return real generator below the loop
   for (let i = 1; i < MAX_AGENT_LOOP; i++) {
     const iterGenerator = await ai.models.generateContentStream({
       model,
