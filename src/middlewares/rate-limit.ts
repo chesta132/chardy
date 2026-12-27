@@ -1,14 +1,15 @@
 import { ActionMiddlewareFunc } from "nectic/actions";
+import { type AppRouterHandler, type RouteRequest } from "nectic/route";
 import { headers } from "next/headers";
 import { type Ratelimit } from "@upstash/ratelimit";
 import { ratelimit as redisRatelimit } from "@/libs/redis/ratelimit";
 import { ServerError } from "@/libs/error/server";
 import { getLocale } from "next-intl/server";
 import { Locale } from "@/i18n/types";
-import Sentry from "@sentry/nextjs"
+import * as Sentry from "@sentry/nextjs";
 
 type GetIdentifier<Args extends any[] = any[]> = (header: Awaited<ReturnType<typeof headers>>, ...args: Args) => string;
-type DefaultActionArg<ActionArgs extends any[] = any[]> = {
+type DefaultArg<Args extends any[] = any[]> = {
   /**
    * @default ratelimit from "/src/libs/redis/ratelimit"
    */
@@ -16,7 +17,7 @@ type DefaultActionArg<ActionArgs extends any[] = any[]> = {
   /**
    * @default ip
    */
-  limitBy?: GetIdentifier<ActionArgs>;
+  limitBy?: GetIdentifier<Args>;
   /**
    * @default "global"
    */
@@ -27,14 +28,14 @@ export abstract class RateLimitMiddleware {
   private static DEFAULT_KEY = "global";
   private static defaultLimitBy: GetIdentifier = (header) =>
     header.get("x-real-ip") || header.get("cf-connecting-ip") || header.get("x-forwarded-for") || "127.0.0.1";
-  private static defaultArg: Required<DefaultActionArg> = {
+  private static defaultArg: Required<DefaultArg> = {
     limitBy: this.defaultLimitBy,
     ratelimit: redisRatelimit,
     key: this.DEFAULT_KEY,
   };
 
   static action<T extends any[]>(
-    { limitBy = this.defaultLimitBy, ratelimit = redisRatelimit, key = this.DEFAULT_KEY }: DefaultActionArg<T> = this.defaultArg,
+    { limitBy = this.defaultLimitBy, ratelimit = redisRatelimit, key = this.DEFAULT_KEY }: DefaultArg<T> = this.defaultArg,
   ): ActionMiddlewareFunc<T> {
     return async ({ next, outcome }, ...args) => {
       try {
@@ -49,6 +50,33 @@ export abstract class RateLimitMiddleware {
             .error(await err.flatten())
             .debug(deniedValue)
             .fail();
+        }
+
+        return next();
+      } catch (err) {
+        Sentry.captureException(err);
+        return next();
+      }
+    };
+  }
+
+  static app(
+    { limitBy = this.defaultLimitBy, ratelimit = redisRatelimit, key = this.DEFAULT_KEY }: DefaultArg<[req: RouteRequest]> = this
+      .defaultArg,
+  ): AppRouterHandler {
+    return async (req, _res, { next, reply }) => {
+      try {
+        const header = await headers();
+        const locale = (await getLocale()) as Locale;
+        const id = `${key}-${limitBy(header, req)}`;
+
+        const { success, deniedValue } = await ratelimit.limit(id);
+        if (!success) {
+          const err = new ServerError("TOO_MUCH_REQ").withLocale(locale);
+          return reply
+            .error(await err.flatten())
+            .debug(deniedValue)
+            .fail(429);
         }
 
         return next();
