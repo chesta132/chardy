@@ -227,6 +227,7 @@ export interface Media {
      */
     thumbnail_url?: string | null;
   };
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -438,6 +439,7 @@ export interface MediaSelect<T extends boolean = true> {
         selected_page?: T;
         thumbnail_url?: T;
       };
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
