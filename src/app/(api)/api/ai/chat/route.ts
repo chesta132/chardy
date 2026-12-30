@@ -8,6 +8,7 @@ import { AIPayload } from "@/payloads/ai";
 import { createAppRouter } from "nectic/route";
 
 const router = createAppRouter({ cors: APP_URL, debugMode: isDevEnv(), recover: serverErrorRecover, statusMap });
+export const OPTIONS = router.options((_req, res) => res.noContent());
 
 export const POST = router
   .validate(AIPayload.sendMessage)
