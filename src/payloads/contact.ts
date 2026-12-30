@@ -5,10 +5,10 @@ import { TurnstilePayload } from "./turnstile";
 export abstract class ContactPayload {
   static readonly MAX_MESSAGE = 300;
   static readonly sendMessage = z.object({
-    fullName: z.string().min(1, Payload.LOCALIZATION.REQUIRED_FIELD).max(this.MAX_MESSAGE, Payload.LOCALIZATION.MAX_CHAR),
+    fullName: z.string().trim().min(1, Payload.LOCALIZATION.REQUIRED_FIELD).max(this.MAX_MESSAGE, Payload.LOCALIZATION.MAX_CHAR),
     email: z.email(Payload.LOCALIZATION.INVALID_EMAIL).max(this.MAX_MESSAGE, Payload.LOCALIZATION.MAX_CHAR),
-    subject: z.string().min(1, Payload.LOCALIZATION.REQUIRED_FIELD).max(this.MAX_MESSAGE, Payload.LOCALIZATION.MAX_CHAR),
-    message: z.string().min(1, Payload.LOCALIZATION.REQUIRED_FIELD).max(this.MAX_MESSAGE, Payload.LOCALIZATION.MAX_CHAR),
+    subject: z.string().trim().min(1, Payload.LOCALIZATION.REQUIRED_FIELD).max(this.MAX_MESSAGE, Payload.LOCALIZATION.MAX_CHAR),
+    message: z.string().trim().min(1, Payload.LOCALIZATION.REQUIRED_FIELD).max(this.MAX_MESSAGE, Payload.LOCALIZATION.MAX_CHAR),
   });
 
   static readonly actionArgs = z.tuple([TurnstilePayload.payload.and(ContactPayload.sendMessage), Payload.locale]);

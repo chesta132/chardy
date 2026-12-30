@@ -5,7 +5,7 @@ import { Payload } from ".";
 export abstract class AIPayload {
   static readonly sendMessage = {
     body: z.object({
-      message: z.string().min(1, Payload.LOCALIZATION.REQUIRED_FIELD),
+      message: z.string().trim().min(1, Payload.LOCALIZATION.REQUIRED_FIELD),
     }),
     query: z.object({
       lang: Payload.locale,

@@ -8,12 +8,12 @@ export abstract class GuestbookPayload {
   });
 
   static readonly postEntry = z.object({
-    message: z.string().min(1, Payload.LOCALIZATION.REQUIRED_FIELD).max(this.MAX_CHAR_MESSAGE, Payload.LOCALIZATION.MAX_CHAR),
+    message: z.string().trim().min(1, Payload.LOCALIZATION.REQUIRED_FIELD).max(this.MAX_CHAR_MESSAGE, Payload.LOCALIZATION.MAX_CHAR),
   });
 
   static readonly editEntry = z.object({
     id: z.number(),
-    message: z.string().min(1, Payload.LOCALIZATION.REQUIRED_FIELD).max(this.MAX_CHAR_MESSAGE, Payload.LOCALIZATION.MAX_CHAR),
+    message: z.string().trim().min(1, Payload.LOCALIZATION.REQUIRED_FIELD).max(this.MAX_CHAR_MESSAGE, Payload.LOCALIZATION.MAX_CHAR),
   });
 
   static readonly deleteEntry = z.object({
