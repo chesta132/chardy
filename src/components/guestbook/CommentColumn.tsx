@@ -22,6 +22,7 @@ export const CommentColumn = () => {
 
   const handlePost = async (_: any, form: GuestbookPayload.PostEntry) => {
     try {
+      if (!form.message.trim()) return;
       setLoading(true);
       await postEntry({ message: form.message });
       // error handled in form layout

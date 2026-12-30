@@ -62,7 +62,7 @@ export const CommentEntry = ({ entry, isSkeleton }: { entry: Guestbook[number]; 
     if (editMode && form.message) {
       try {
         setLoading(true);
-        if (!isDefault()) await updateEntry(form);
+        if (!isDefault() && form.message.trim()) await updateEntry(form);
         setEditMode(false);
       } finally {
         setLoading(false);
