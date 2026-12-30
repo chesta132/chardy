@@ -20,7 +20,7 @@ export const CommentEntry = ({ entry, isSkeleton }: { entry: Guestbook[number]; 
   const [editMode, setEditMode] = useState(false);
   const formGroup = useForm({ message: entry.message, id: entry.id }, GuestbookPayload.editEntry);
   const {
-    form: [form],
+    form: [form, setForm],
     resetForm,
     isDefault,
   } = formGroup;
@@ -59,10 +59,15 @@ export const CommentEntry = ({ entry, isSkeleton }: { entry: Guestbook[number]; 
   }, []);
 
   const toggleEditMode = async () => {
-    if (editMode && form.message) {
+    if (editMode) {
       try {
         setLoading(true);
-        if (!isDefault() && form.message.trim()) await updateEntry(form);
+        let result;
+        if (!isDefault() && form.message.trim()) {
+          result = await updateEntry(form);
+          if (result.data) setForm({ id: result.data.id, message: result.data.message }); // reset form
+        }
+        if (!result || !result.data) setForm(entry); // reset form
         setEditMode(false);
       } finally {
         setLoading(false);
@@ -141,7 +146,7 @@ export const CommentEntry = ({ entry, isSkeleton }: { entry: Guestbook[number]; 
                 onClick={toggleEditMode}
                 disabled={loading}
               >
-                {editMode ? form.message ? <FaCheck /> : <FaX size={14} /> : <MdModeEdit />}
+                {editMode ? form.message.trim() ? <FaCheck /> : <FaX size={14} /> : <MdModeEdit />}
               </button>
               <button
                 onClick={handleDeleteClick}
@@ -155,7 +160,7 @@ export const CommentEntry = ({ entry, isSkeleton }: { entry: Guestbook[number]; 
         </div>
 
         {editMode ? (
-          <FormLayout form={formGroup}>
+          <FormLayout form={formGroup} onFormSubmit={toggleEditMode}>
             <FormLayout.textarea
               className="text-sm text-text-dark/80 whitespace-pre-wrap wrap-break-word outline-none w-full"
               ref={textAreaRef}
