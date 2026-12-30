@@ -116,6 +116,7 @@ export const ContactMeForm = () => {
           required
           aria-required="true"
           charLimit={ContactPayload.MAX_MESSAGE}
+          sendOnEnter
         />
       </div>
       <div className="flex flex-col lg:flex-row gap-2">

@@ -19,9 +19,10 @@ export const FormInput = ({ field, ignoreError, ...rest }: FormChildProps<React.
 
 type FormTextareaProps = FormChildProps<React.ComponentProps<"textarea">> & {
   charLimit?: number;
+  sendOnEnter?: boolean;
 };
 
-export const FormTextarea = ({ field, ignoreError, charLimit, className, ...rest }: FormTextareaProps) => {
+export const FormTextarea = ({ field, ignoreError, charLimit, sendOnEnter, onKeyDown, className, ...rest }: FormTextareaProps) => {
   const {
     form: {
       form: [val],
@@ -42,6 +43,17 @@ export const FormTextarea = ({ field, ignoreError, charLimit, className, ...rest
           onChange={(e) => updateField(field as any, e.target.value)}
           aria-invalid={isOverLimit || undefined}
           className={`${showCounter ? "pb-6" : ""} ${isOverLimit ? "border-red-500" : ""} ${className ?? ""}`}
+          enterKeyHint={sendOnEnter ? "send" : undefined}
+          onKeyDown={
+            sendOnEnter
+              ? (e) => {
+                  onKeyDown?.(e);
+                  if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+                  e.preventDefault();
+                  e.currentTarget.form?.requestSubmit();
+                }
+              : onKeyDown
+          }
           {...rest}
         />
         {showCounter && (
