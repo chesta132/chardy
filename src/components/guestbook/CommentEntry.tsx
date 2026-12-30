@@ -162,10 +162,13 @@ export const CommentEntry = ({ entry, isSkeleton }: { entry: Guestbook[number]; 
               field="message"
               onKeyDown={handleKeyDown}
               placeholder={isDesktop ? t("aria.cancel") : t("aria.mobileCancel")}
+              sendOnEnter
             />
           </FormLayout>
         ) : (
-          <p className={cn("text-sm text-text-dark/80 whitespace-pre-wrap wrap-break-word", isSkeleton && "skeleton w-fit")}>{entry.message}</p>
+          <p className={cn("text-sm text-text-dark/80 whitespace-pre-wrap wrap-break-word", isSkeleton && "skeleton w-fit")}>
+            {entry.message}
+          </p>
         )}
       </div>
     </div>

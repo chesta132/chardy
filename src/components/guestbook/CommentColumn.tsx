@@ -54,6 +54,7 @@ export const CommentColumn = () => {
               placeholder={t("placeholder")}
               ignoreError
               charLimit={GuestbookPayload.MAX_CHAR_MESSAGE}
+              sendOnEnter
             />
           </div>
           <SendButton loading={loading} disabled={loading || !form.message.trim()} aria-label={loading ? t("loading") : t("send")} />
