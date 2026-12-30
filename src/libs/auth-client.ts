@@ -10,4 +10,4 @@ export const authClient = createAuthClient({
 
 export const { useSession } = authClient;
 
-export const getPublicUsers = nectAction(getPublicUsersAction, { unsafe: true, fromCSR: true });
+export const getPublicUsers = nectAction(getPublicUsersAction, { unsafe: true });

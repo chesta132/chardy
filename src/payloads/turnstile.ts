@@ -1,11 +1,12 @@
 import z from "zod";
 
 export abstract class TurnstilePayload {
-  static readonly validator = z.object({
+  static readonly payload = z.object({
     token: z.string(),
   });
 }
 
 export namespace TurnstilePayload {
-  export type Validator = z.output<typeof TurnstilePayload.validator>;
+  export type Payload = z.output<typeof TurnstilePayload.payload>;
+  export type PayloadValidator = typeof TurnstilePayload.payload;
 }

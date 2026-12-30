@@ -6,9 +6,10 @@ import { GuestbookService } from "@/services/guestbook";
 import { GuestbookEntry } from "@/types/payload";
 import { ActionFunc } from "nectic/actions";
 import { PaginatedDocs } from "payload";
+import { ZodTuple } from "zod";
 
 export abstract class GuestbookController {
-  static postComment: ActionFunc<[GuestbookPayload.PostEntry], [GuestbookPayload.PostEntry], GuestbookEntry> = async ({
+  static postComment: ActionFunc<ZodTuple<[GuestbookPayload.PostEntryValidator], null>, GuestbookEntry> = async ({
     outcome,
     validated: [{ message }],
     ...ctx
@@ -18,7 +19,7 @@ export abstract class GuestbookController {
     return outcome.success(entry).ok();
   };
 
-  static getComment: ActionFunc<[GuestbookPayload.GetEntry], [GuestbookPayload.GetEntry], PaginatedDocs<GuestbookEntry>> = async (
+  static getComment: ActionFunc<ZodTuple<[GuestbookPayload.GetEntryValidator], null>, PaginatedDocs<GuestbookEntry>> = async (
     { outcome },
     arg,
   ) => {
@@ -28,7 +29,7 @@ export abstract class GuestbookController {
     return outcome.success(entries).ok();
   };
 
-  static updateComment: ActionFunc<[GuestbookPayload.EditEntry], [GuestbookPayload.EditEntry], GuestbookEntry | null> = async ({
+  static updateComment: ActionFunc<ZodTuple<[GuestbookPayload.EditEntryValidator], null>, GuestbookEntry | null> = async ({
     outcome,
     validated: [{ id, message }],
     ...ctx
@@ -39,7 +40,7 @@ export abstract class GuestbookController {
     return outcome.success(result.data).ok();
   };
 
-  static deleteComment: ActionFunc<[GuestbookPayload.DeleteEntry], [GuestbookPayload.DeleteEntry], GuestbookEntry | null> = async ({
+  static deleteComment: ActionFunc<ZodTuple<[GuestbookPayload.DeleteEntryValidator], null>, GuestbookEntry | null> = async ({
     outcome,
     validated: [{ id }],
     ...ctx

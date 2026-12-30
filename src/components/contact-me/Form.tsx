@@ -13,6 +13,8 @@ import { Locale } from "@/i18n/types";
 import { sendMessageAction } from "@/actions/contact";
 import { nectAction } from "nectic/actions";
 
+const sendMessage = nectAction(sendMessageAction, { unsafe: true });
+
 export const ContactMeForm = () => {
   const t = useTranslations("HomeContact.cta");
   const locale = useLocale();
@@ -30,7 +32,7 @@ export const ContactMeForm = () => {
     try {
       setLoading(true);
       // unsafe but handled in form layout
-      await nectAction({ action: sendMessageAction, unsafe: true }, { token: token! }, form, locale as Locale);
+      await sendMessage({ ...form, token: token! }, locale as Locale);
       toast.info(t("messageSent"));
     } finally {
       setLoading(false);

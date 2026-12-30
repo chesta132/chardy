@@ -11,3 +11,7 @@ export abstract class Payload {
 
   static readonly locale = z.enum(routing.locales, this.LOCALIZATION.INVALID_ENUM);
 }
+
+export namespace Payload {
+  export type LocaleValidator = typeof Payload.locale;
+}

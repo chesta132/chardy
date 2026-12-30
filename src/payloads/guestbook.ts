@@ -25,5 +25,10 @@ export namespace GuestbookPayload {
   export type PostEntry = z.output<typeof GuestbookPayload.postEntry>;
   export type EditEntry = z.output<typeof GuestbookPayload.editEntry>;
   export type DeleteEntry = z.output<typeof GuestbookPayload.deleteEntry>;
-  export type GetEntry = z.output<typeof GuestbookPayload.getEntry>
+  export type GetEntry = z.output<typeof GuestbookPayload.getEntry>;
+
+  export type PostEntryValidator = typeof GuestbookPayload.postEntry;
+  export type EditEntryValidator = typeof GuestbookPayload.editEntry;
+  export type DeleteEntryValidator = typeof GuestbookPayload.deleteEntry;
+  export type GetEntryValidator = typeof GuestbookPayload.getEntry;
 }

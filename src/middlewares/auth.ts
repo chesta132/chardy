@@ -2,12 +2,13 @@ import { auth } from "@/auth";
 import { AuthPublicSession, AuthPublicUser } from "@/types/auth";
 import { ActionMiddlewareFunc } from "nectic/actions";
 import { headers } from "next/headers";
+import { ZodTuple } from "zod";
 
 export abstract class AuthMiddleware {
   private static readonly PUBLIC_USER_KEY = "public_user";
   private static readonly PUBLIC_USER_SESSION_KEY = "public_user_session";
 
-  static protectPublicUser: ActionMiddlewareFunc = async ({ next, outcome, ...ctx }, ...args) => {
+  static protectPublicUser: ActionMiddlewareFunc<ZodTuple<any[]>> = async ({ next, outcome, ...ctx }, ..._) => {
     const session = await auth.api.getSession({
       headers: await headers(),
     });

@@ -207,7 +207,7 @@ Server throws ServerError(code, ...deps)
 ```
 
 `ServerError` only holds a `code` + `deps` for human-readable message and translation are generated lazily when `.flatten()` is called, using `next-intl` with the current locale (`withLocale()`).
-Route Handlers catch this via `ServerErrorRecover`, which maps each `code` to an HTTP status (`statusMap`) before sending the response.
+Route Handlers catch this via `serverErrorRecover`, which maps each `code` to an HTTP status (`statusMap`) before sending the response.
 Server Actions use Result type (rust-like) to get error state and send to client.
 If a `debug` field is present in production, it's forwarded to Sentry and stripped from the response to avoid leaking internals.
 

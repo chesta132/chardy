@@ -16,10 +16,10 @@ import { usePublicUserCache } from "./PublicUserCache";
 export type Guestbook = (GuestbookEntry & { author: AuthPublicUserSafe })[];
 export type SetGuestbook = React.Dispatch<React.SetStateAction<Guestbook>>;
 
-const postGuestbookEntry = nectAction(postGuestbookEntryAction, { fromCSR: true, unsafe: true });
-const getGuestbookEntries = nectAction(getGuestbookEntriesAction, { fromCSR: true, unsafe: true });
-const updateGuestbookEntry = nectAction(updateGuestbookEntryAction, { fromCSR: true, unsafe: true });
-const deleteGuestbookEntry = nectAction(deleteGuestbookEntryAction, { fromCSR: true, unsafe: true });
+const postGuestbookEntry = nectAction(postGuestbookEntryAction, { unsafe: true });
+const getGuestbookEntries = nectAction(getGuestbookEntriesAction, { unsafe: true });
+const updateGuestbookEntry = nectAction(updateGuestbookEntryAction, { unsafe: true });
+const deleteGuestbookEntry = nectAction(deleteGuestbookEntryAction, { unsafe: true });
 
 type GuestbookValue = {
   guestbook: Guestbook;

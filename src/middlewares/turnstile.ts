@@ -2,9 +2,10 @@ import { TURNSTILE_SECRET } from "@/config";
 import { TurnstilePayload } from "@/payloads/turnstile";
 import { ActionMiddlewareFunc } from "nectic/actions";
 import { validateTurnstileToken } from "next-turnstile";
+import { ZodTuple } from "zod";
 
 export abstract class TurnstileMiddleware {
-  static action: ActionMiddlewareFunc<[TurnstilePayload.Validator, ...any]> = async ({ next, outcome, ...ctx }, { token }, ...rest) => {
+  static action: ActionMiddlewareFunc<ZodTuple<[TurnstilePayload.PayloadValidator]>> = async ({ next, outcome, ...ctx }, { token }, ..._rest) => {
     if (token) {
       const result = await validateTurnstileToken({
         token,

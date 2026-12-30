@@ -33,6 +33,8 @@ type AIChatContextValue = {
 
 const AIChatContext = createContext<AIChatContextValue | null>(null);
 
+const getMessages = nectAction(getMessagesAction);
+
 export const AIChatProvider = ({ children, aiConfig }: { children: React.ReactNode; aiConfig: AiConfig }) => {
   const [open, setOpenState] = useState(false);
   const [messages, setMessages] = useState<Messages>([]);
@@ -46,7 +48,7 @@ export const AIChatProvider = ({ children, aiConfig }: { children: React.ReactNo
     if (initialized.current) return;
     initialized.current = true;
 
-    nectAction({ action: getMessagesAction, fromCSR: true }).then((res) => {
+    getMessages().then((res) => {
       if (isOutcomeSuccess(res) && res.data.length > 0) {
         setMessages(res.data);
       }

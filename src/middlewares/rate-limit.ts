@@ -1,5 +1,4 @@
 import { ActionMiddlewareFunc } from "nectic/actions";
-import { type AppRouterHandler, type RouteRequest } from "nectic/route";
 import { headers } from "next/headers";
 import { type Ratelimit } from "@upstash/ratelimit";
 import { ratelimit as redisRatelimit } from "@/libs/redis/ratelimit";
@@ -7,6 +6,9 @@ import { ServerError } from "@/libs/error/server";
 import { getLocale } from "next-intl/server";
 import { Locale } from "@/i18n/types";
 import * as Sentry from "@sentry/nextjs";
+import { ZodTuple, input as ZodInput } from "zod";
+import { NectRequest } from "nectic/server";
+import { AppMiddleware } from "nectic/route";
 
 type GetIdentifier<Args extends any[] = any[]> = (header: Awaited<ReturnType<typeof headers>>, ...args: Args) => string;
 type DefaultArg<Args extends any[] = any[]> = {
@@ -34,14 +36,14 @@ export abstract class RateLimitMiddleware {
     key: this.DEFAULT_KEY,
   };
 
-  static action<T extends any[]>(
-    { limitBy = this.defaultLimitBy, ratelimit = redisRatelimit, key = this.DEFAULT_KEY }: DefaultArg<T> = this.defaultArg,
+  static action<T extends ZodTuple>(
+    { limitBy = this.defaultLimitBy, ratelimit = redisRatelimit, key = this.DEFAULT_KEY }: DefaultArg<ZodInput<T>> = this.defaultArg,
   ): ActionMiddlewareFunc<T> {
     return async ({ next, outcome }, ...args) => {
       try {
         const header = await headers();
         const locale = (await getLocale()) as Locale;
-        const id = `${key}-${limitBy(header, ...(args as unknown as T))}`;
+        const id = `${key}-${limitBy(header, ...args)}`;
 
         const { success, deniedValue } = await ratelimit.limit(id);
         if (!success) {
@@ -61,9 +63,8 @@ export abstract class RateLimitMiddleware {
   }
 
   static app(
-    { limitBy = this.defaultLimitBy, ratelimit = redisRatelimit, key = this.DEFAULT_KEY }: DefaultArg<[req: RouteRequest]> = this
-      .defaultArg,
-  ): AppRouterHandler {
+    { limitBy = this.defaultLimitBy, ratelimit = redisRatelimit, key = this.DEFAULT_KEY }: DefaultArg<[req: NectRequest]> = this.defaultArg,
+  ): AppMiddleware<any> {
     return async (req, _res, { next, reply }) => {
       try {
         const header = await headers();

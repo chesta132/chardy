@@ -9,7 +9,7 @@ import { useTranslations } from "next-intl";
 export const ChatInput = () => {
   const t = useTranslations("AIChat.panel.input");
   const { sendMessage, status } = useAIChat();
-  const form = useForm({ message: "" }, AIPayload.sendMessage.validator.body);
+  const form = useForm({ message: "" }, AIPayload.sendMessage.body);
   const {
     form: [{ message }],
   } = form;

@@ -8,6 +8,8 @@ allowBuilds:
   protobufjs: false
   sharp: true
   unrs-resolver: false
+minimumReleaseAgeExclude:
+  - nectic@0.1.1 || 0.1.2
 overrides:
   happy-dom: 21.0.4
   dompurify: 3.4.17

@@ -1,7 +1,7 @@
 import { isDevEnv } from "@/config";
-import { AppRouterHandler, RecoverFunc } from "nectic/route";
 import { createReply } from "nectic/server";
 import { ServerError } from ".";
+import { Recover } from "nectic/route";
 
 export const statusMap: {
   code: string[];
@@ -17,7 +17,7 @@ export const statusMap: {
   { code: ["BAD_GATEWAY"], status: 502 },
 ];
 
-export const ServerErrorRecover: RecoverFunc<AppRouterHandler> = async (err, req, res) => {
+export const serverErrorRecover: Recover = async (err, req, res) => {
   const reply = createReply({ req, res, statusMap, debugMode: isDevEnv() });
   if (err instanceof ServerError) {
     return reply.error(await err.flatten()).fail();

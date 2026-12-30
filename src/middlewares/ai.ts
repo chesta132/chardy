@@ -1,7 +1,7 @@
 import { isProdEnv } from "@/config";
 import { AIService } from "@/services/ai";
 import { ActionMiddlewareFunc } from "nectic/actions";
-import { AppRouterHandler } from "nectic/route";
+import { AppMiddleware } from "nectic/route";
 import { cookies } from "next/headers";
 
 export abstract class AIMiddleware {
@@ -18,7 +18,7 @@ export abstract class AIMiddleware {
     return raw && this.UUID_RE.test(raw) ? { id: raw, isNew: false } : { id: crypto.randomUUID(), isNew: true };
   }
 
-  static extractConversationId: AppRouterHandler = (req, res, { next }) => {
+  static extractConversationId: AppMiddleware<any> = (req, res, { next }) => {
     const { id, isNew } = this.resolveId(req.getCookie(this.conversationIdKey));
     req.set(this.conversationIdKey, id);
     if (isNew) res.setCookie(this.conversationIdKey, id, this.cookieSettings);
@@ -26,7 +26,7 @@ export abstract class AIMiddleware {
   };
 
   /** Middleware `extractConversationId` for server actions */
-  static actionExtractConversationId: ActionMiddlewareFunc<[]> = async ({ next, ...ctx }) => {
+  static actionExtractConversationId: ActionMiddlewareFunc = async ({ next, ...ctx }) => {
     const cookieStore = await cookies();
     const { id, isNew } = this.resolveId(cookieStore.get(this.conversationIdKey)?.value);
     ctx.set(this.conversationIdKey, id);
