@@ -22,6 +22,7 @@ export const handleError = (err: unknown, setError: SetGlobalError) => {
 
 /**
  * Like handleError but also sets field-level errors for form inputs.
+ * If you use nect server actions, form value MUST set as the first param
  */
 export const handleFormError = <T extends Record<string, string>>(
   err: unknown,
@@ -30,7 +31,10 @@ export const handleFormError = <T extends Record<string, string>>(
 ) => {
   if (err instanceof NectOutcomeError) {
     if (err.data.fields) {
-      const formattedFields = Object.entries(err.data.fields).reduce((acc, [field, value]) => ({ ...acc, [field]: capital(value || "") }), {});
+      const formattedFields = Object.entries(err.data.fields).reduce(
+        (acc, [field, value]) => (field.startsWith("0.") ? { ...acc, [field.slice(2)]: capital(value || "") } : acc),
+        {},
+      );
       setFormError((prev) => ({ ...prev, ...formattedFields }));
       return;
     }
