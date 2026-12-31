@@ -12,7 +12,7 @@ export const FormInput = ({ field, ignoreError, ...rest }: FormChildProps<React.
   return (
     <div className="flex flex-col gap-1.5">
       <input value={field && val[field]} onChange={(e) => updateField(field as any, e.target.value)} {...rest} />
-      <FormFieldError field={field} ignoreError={ignoreError} />
+      {field && <FormFieldError field={field} ignoreError={ignoreError} />}
     </div>
   );
 };
@@ -66,7 +66,7 @@ export const FormTextarea = ({ field, ignoreError, charLimit, sendOnEnter, onKey
           </span>
         )}
       </div>
-      <FormFieldError field={field} ignoreError={ignoreError} />
+      {field && <FormFieldError field={field} ignoreError={ignoreError} />}
     </div>
   );
 };

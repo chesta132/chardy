@@ -7,7 +7,12 @@ import { FormChildProps, useFormLayout } from "./FormLayout";
 import { useGSAP } from "@gsap/react";
 import { usePreference } from "@/contexts/Preference";
 
-export const FormFieldError = ({ field, className, ignoreError, ...props }: FormChildProps<React.ComponentProps<"p">>) => {
+export const FormFieldError = ({
+  field,
+  className,
+  ignoreError,
+  ...props
+}: FormChildProps<React.ComponentProps<"p">> & { field: string }) => {
   const {
     form: {
       error: [err],
