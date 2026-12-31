@@ -9,9 +9,10 @@ export abstract class ContactPayload {
     email: z.email(Payload.LOCALIZATION.INVALID_EMAIL).max(this.MAX_MESSAGE, Payload.LOCALIZATION.MAX_CHAR),
     subject: z.string().trim().min(1, Payload.LOCALIZATION.REQUIRED_FIELD).max(this.MAX_MESSAGE, Payload.LOCALIZATION.MAX_CHAR),
     message: z.string().trim().min(1, Payload.LOCALIZATION.REQUIRED_FIELD).max(this.MAX_MESSAGE, Payload.LOCALIZATION.MAX_CHAR),
+    ...TurnstilePayload.payload.shape,
   });
 
-  static readonly actionArgs = z.tuple([TurnstilePayload.payload.and(ContactPayload.sendMessage), Payload.locale]);
+  static readonly actionArgs = z.tuple([ContactPayload.sendMessage, Payload.locale]);
 }
 
 export namespace ContactPayload {

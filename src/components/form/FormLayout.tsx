@@ -5,14 +5,14 @@ import { cn } from "@/libs/utils";
 import { createContext, useContext, useState } from "react";
 import type { z, ZodObject } from "zod";
 import { FormInput, FormTextarea } from "./FormInput";
-import { Turnstile } from "next-turnstile";
-import { TURNSTILE_SITE } from "@/config";
+import { FormTurnstile } from "./FormTurnstile";
 
 type FormValues<F extends ZodObject = any> = { form: FormGroup<F> };
+type FormContextValue<F extends ZodObject = any> = FormValues<F> & { submitCount: number };
 
-const FormContext = createContext<FormValues | null>(null);
+const FormContext = createContext<FormContextValue | null>(null);
 
-export type FormSubmitFunc<F> = (event: React.SubmitEvent<HTMLFormElement>, formValue: z.infer<F>, turnstileToken?: string) => any;
+export type FormSubmitFunc<F> = (event: React.SubmitEvent<HTMLFormElement>, formValue: z.infer<F>) => any;
 export type FormChildProps<T> = T & { field?: string; ignoreError?: boolean };
 
 type FormLayoutProps<F extends ZodObject, C extends boolean> = {
@@ -20,7 +20,6 @@ type FormLayoutProps<F extends ZodObject, C extends boolean> = {
   onFormSubmit?: C extends true ? never : FormSubmitFunc<F>;
   enableValidateForm?: boolean;
   resetAfterSubmit?: boolean;
-  withTurnstile?: boolean;
 } & (C extends true ? React.ComponentProps<"div"> : React.ComponentProps<"form">) &
   FormValues<F>;
 
@@ -32,7 +31,6 @@ export const FormLayout = <F extends ZodObject, C extends boolean = false>({
   children,
   enableValidateForm = true,
   resetAfterSubmit = false,
-  withTurnstile,
   ...rest
 }: FormLayoutProps<F, C>) => {
   const {
@@ -41,29 +39,31 @@ export const FormLayout = <F extends ZodObject, C extends boolean = false>({
     validateForm,
     resetForm,
   } = form;
-  const [token, setToken] = useState<string>();
+  const [submitCount, setSubmitCount] = useState(1);
   const { setError } = useGlobalError();
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     e.stopPropagation();
     if (enableValidateForm && !validateForm()) return;
-    if (withTurnstile && !token) return;
+
+    const onError = (err: unknown) => handleFormError(err, setFormError, setError);
     try {
-      await onFormSubmit?.(e, formVal, token);
+      await onFormSubmit?.(e, formVal);
       if (resetAfterSubmit) resetForm();
     } catch (err) {
-      handleFormError(err, setFormError, setError);
+      onError(err);
+    } finally {
+      setSubmitCount((prev) => prev + 1);
     }
   };
 
   const Wrapper: React.ElementType = asChild ? "div" : "form";
 
   return (
-    <FormContext value={{ form }}>
+    <FormContext value={{ form, submitCount }}>
       <Wrapper className={cn("flex flex-col gap-2", className)} onSubmit={handleSubmit} {...(rest as any)}>
         {children}
-        {withTurnstile && <Turnstile siteKey={TURNSTILE_SITE!} onVerify={setToken} />}
       </Wrapper>
     </FormContext>
   );
@@ -71,6 +71,7 @@ export const FormLayout = <F extends ZodObject, C extends boolean = false>({
 
 FormLayout.input = FormInput;
 FormLayout.textarea = FormTextarea;
+FormLayout.turnstile = FormTurnstile;
 
 export const useFormLayout = () => {
   const context = useContext(FormContext);

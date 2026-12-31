@@ -217,7 +217,8 @@
       "INVALID_EMAIL": "Invalid email address.",
       "REQUIRED_FIELD": "This field is required.",
       "INVALID_ENUM": "Invalid enum.",
-      "MAX_CHAR": "Maximum character exceeded."
+      "MAX_CHAR": "Maximum character exceeded.",
+      "REQUIRED_CAPTCHA": "Please complete the captcha first"
     },
     "components": {
       "TagInput": {

@@ -1,8 +1,9 @@
 import z from "zod";
+import { Payload } from ".";
 
 export abstract class TurnstilePayload {
   static readonly payload = z.object({
-    token: z.string(),
+    token: z.string().trim().min(1, Payload.LOCALIZATION.REQUIRED_CAPTCHA),
   });
 }
 

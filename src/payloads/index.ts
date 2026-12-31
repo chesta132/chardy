@@ -7,6 +7,7 @@ export abstract class Payload {
     REQUIRED_FIELD: "REQUIRED_FIELD",
     INVALID_ENUM: "INVALID_ENUM",
     MAX_CHAR: "MAX_CHAR",
+    REQUIRED_CAPTCHA: "REQUIRED_CAPTCHA",
   } as const;
 
   static readonly locale = z.enum(routing.locales, this.LOCALIZATION.INVALID_ENUM);

@@ -19,7 +19,7 @@ export const ContactMeForm = () => {
   const t = useTranslations("HomeContact.cta");
   const locale = useLocale();
 
-  const formGroup = useForm({ email: "", fullName: "", message: "", subject: "" }, ContactPayload.sendMessage);
+  const formGroup = useForm({ email: "", fullName: "", message: "", subject: "", token: "" }, ContactPayload.sendMessage);
   const [loading, setLoading] = useState(false);
   const {
     form: [form],
@@ -28,11 +28,11 @@ export const ContactMeForm = () => {
 
   const { textAreaRef } = useAutosizeTextarea(form.message);
 
-  const handleSendMessage = async (_: unknown, form: ContactPayload.SendMessage, token?: string) => {
+  const handleSendMessage = async (_: unknown, form: ContactPayload.SendMessage) => {
     try {
       setLoading(true);
       // unsafe but handled in form layout
-      await sendMessage({ ...form, token: token! }, locale as Locale);
+      await sendMessage(form, locale as Locale);
       toast.info(t("messageSent"));
     } finally {
       setLoading(false);
@@ -40,13 +40,7 @@ export const ContactMeForm = () => {
   };
 
   return (
-    <FormLayout
-      form={formGroup}
-      onFormSubmit={handleSendMessage}
-      className="space-y-4 w-full lg:w-2xl p-5 font-neue-montreal"
-      noValidate
-      withTurnstile
-    >
+    <FormLayout form={formGroup} onFormSubmit={handleSendMessage} className="space-y-4 w-full lg:w-2xl p-5 font-neue-montreal" noValidate>
       <div className="flex flex-col">
         <label htmlFor="fullName" className="font-neue-montreal reveal-text">
           {t("fullName")}{" "}
@@ -132,6 +126,7 @@ export const ContactMeForm = () => {
           {loading && <Loading className="invert-50 h-10" />}
         </div>
       </div>
+      <FormLayout.turnstile field="token" />
     </FormLayout>
   );
 };
